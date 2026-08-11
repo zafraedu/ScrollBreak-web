@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScrollBreak — Block Reels and Shorts</title>
+<meta name="description" content="ScrollBreak blocks Instagram Reels and YouTube Shorts, and leaves the rest of both apps untouched. Free, no ads, nothing leaves your phone.">
+
+<!-- Open Graph: controla cómo se ve el enlace al compartirlo en redes o mensajería -->
+<meta property="og:title" content="ScrollBreak — Block Reels and Shorts">
+<meta property="og:description" content="Blocks the endless part of Instagram and YouTube. Nothing else.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://scrollbreak.net">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* Las mismas variables de color y tipografía que usa la app, para que web y
+     producto se reconozcan como la misma marca. */
+  :root {
+    --accent: #4F46E5;
+    --bg: #101018;
+    --surface: #181822;
+    --surface-2: #23232F;
+    --text: #E9E8F0;
+    --muted: #A9A8B8;
+    --outline: #383846;
+    --accent-text: #8B87F0;
+    --header-bg: rgba(16, 16, 24, 0.85);
+    --footer-muted: #6C6B7A;
+    --radius: 18px;
+    --display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    --body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  /* Mismos colores que el tema claro de la app. El índigo de los acentos de
+     texto pasa de #8B87F0 a #4F46E5: el tono claro no contrasta lo suficiente
+     sobre fondo blanco. */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #FBFBFE;
+      --surface: #FFFFFF;
+      --surface-2: #F1F0F7;
+      --text: #1A1A22;
+      --muted: #5C5B67;
+      --outline: #D5D3E0;
+      --accent-text: #4F46E5;
+      --header-bg: rgba(251, 251, 254, 0.85);
+      --footer-muted: #8A8896;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  h1, h2, h3, .brand, .btn { font-family: var(--display); letter-spacing: -0.02em; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 700; line-height: 1.1; }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; margin-bottom: 0.75rem; }
+  h3 { font-size: 1.05rem; font-weight: 500; margin-bottom: 0.4rem; }
+  p { color: var(--muted); }
+
+  /* ---------- Cabecera ---------- */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--outline);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 4.25rem; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; font-size: 1.15rem; font-weight: 700; text-decoration: none; color: var(--text); }
+  .brand .accent { color: var(--accent-text); }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+  .nav-links a:hover { color: var(--text); }
+
+  .btn {
+    display: inline-block; background: var(--accent); color: #fff;
+    padding: 0.85rem 1.6rem; border-radius: 100px; text-decoration: none;
+    font-weight: 500; font-size: 0.98rem; transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { background: #5B54E8; transform: translateY(-1px); }
+  .btn-sm { padding: 0.55rem 1.15rem; font-size: 0.9rem; }
+
+  /* ---------- Secciones ---------- */
+  section { padding: clamp(3.5rem, 9vw, 6rem) 0; }
+  .eyebrow {
+    font-family: var(--display); font-size: 0.78rem; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-text);
+    margin-bottom: 0.9rem;
+  }
+
+  .hero { text-align: center; padding-top: clamp(3rem, 8vw, 5rem); }
+  .hero p.lead { font-size: 1.12rem; max-width: 34rem; margin: 1.25rem auto 2rem; }
+  .hero-mark { width: 84px; height: 84px; margin: 0 auto 2rem; display: block; }
+
+  .grid { display: grid; gap: 1rem; }
+  @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+  .card { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius); padding: 1.6rem; }
+  .card ul { list-style: none; margin-top: 0.9rem; }
+  .card li { color: var(--muted); padding: 0.32rem 0 0.32rem 1.6rem; position: relative; font-size: 0.95rem; }
+  .card li::before { position: absolute; left: 0; }
+  .blocked li::before { content: "×"; color: var(--accent-text); font-size: 1.2rem; line-height: 1.3; }
+  .kept li::before { content: "✓"; color: #16A34A; }
+
+  .step-num {
+    font-family: var(--display); font-weight: 700; font-size: 1.6rem;
+    color: var(--accent-text); display: block; margin-bottom: 0.5rem;
+  }
+
+  .privacy-band { background: var(--surface); border-top: 1px solid var(--outline); border-bottom: 1px solid var(--outline); }
+  .privacy-band p { max-width: 40rem; }
+
+  details {
+    border-bottom: 1px solid var(--outline); padding: 1.15rem 0;
+  }
+  details summary {
+    font-family: var(--display); font-weight: 500; cursor: pointer;
+    list-style: none; display: flex; justify-content: space-between; gap: 1rem;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; color: var(--accent-text); font-size: 1.3rem; line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  details p { margin-top: 0.75rem; font-size: 0.95rem; }
+
+  footer { padding: 3rem 0; text-align: center; border-top: 1px solid var(--outline); }
+  footer .links { display: flex; justify-content: center; gap: 1.5rem; margin: 1.25rem 0 1rem; flex-wrap: wrap; }
+  footer a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+  footer a:hover { color: var(--text); }
+  footer small { color: var(--footer-muted); font-size: 0.82rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">
+      <!-- Mismo símbolo que el icono de la app -->
+      <svg width="26" height="26" viewBox="0 0 108 108" aria-hidden="true">
+        <rect width="108" height="108" rx="26" fill="#4F46E5"/>
+        <path d="M48,26 H60 A10,10 0 0 1 70,36 V72 A10,10 0 0 1 60,82 H48 A10,10 0 0 1 38,72 V36 A10,10 0 0 1 48,26 Z" fill="#fff"/>
+        <path d="M32,82 Q46,58 74,48" fill="none" stroke="#4F46E5" stroke-width="10" stroke-linecap="round"/>
+      </svg>
+      Scroll<span class="accent">Break</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <!-- TODO: sustituir por la URL real de Google Play tras publicar -->
+      <a class="btn btn-sm" href="#download">Download</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <svg class="hero-mark" viewBox="0 0 108 108" aria-hidden="true">
+    <rect width="108" height="108" rx="26" fill="#4F46E5"/>
+    <path d="M48,26 H60 A10,10 0 0 1 70,36 V72 A10,10 0 0 1 60,82 H48 A10,10 0 0 1 38,72 V36 A10,10 0 0 1 48,26 Z" fill="#fff"/>
+    <path d="M32,82 Q46,58 74,48" fill="none" stroke="#4F46E5" stroke-width="10" stroke-linecap="round"/>
+  </svg>
+
+  <h1>Less scrolling,<br>more living.</h1>
+  <p class="lead">
+    Short videos are designed to be hard to stop watching. ScrollBreak removes
+    exactly that part of Instagram and YouTube, and leaves everything else alone.
+  </p>
+  <a class="btn" href="#download" id="download">Get ScrollBreak free</a>
+</section>
+
+<section class="wrap" id="what">
+  <div class="eyebrow">01 / What it does</div>
+  <h2>Two apps. One less trap.</h2>
+  <p style="margin-bottom:2rem">You keep Instagram and YouTube. You just lose the part that keeps you scrolling for an hour without meaning to.</p>
+
+  <div class="grid grid-2">
+    <div class="card blocked">
+      <h3>Blocked</h3>
+      <ul>
+        <li>Instagram Reels</li>
+        <li>YouTube Shorts</li>
+      </ul>
+    </div>
+    <div class="card kept">
+      <h3>Untouched</h3>
+      <ul>
+        <li>Regular YouTube videos</li>
+        <li>Search, subscriptions, comments</li>
+        <li>Instagram feed and stories</li>
+        <li>Messages and profiles</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <div class="eyebrow">02 / How it works</div>
+  <h2>Three taps, then forget about it.</h2>
+  <p style="margin-bottom:2rem">No account, no setup wizard, no daily check-in.</p>
+
+  <div class="grid grid-3">
+    <div class="card">
+      <span class="step-num">01</span>
+      <h3>Turn it on</h3>
+      <p>Grant the accessibility permission once. ScrollBreak walks you through it.</p>
+    </div>
+    <div class="card">
+      <span class="step-num">02</span>
+      <h3>Pick your apps</h3>
+      <p>Block Instagram, YouTube, or both. Independently, whenever you want.</p>
+    </div>
+    <div class="card">
+      <span class="step-num">03</span>
+      <h3>Open Reels anyway</h3>
+      <p>ScrollBreak detects it and closes that screen. You are back where you were in a fraction of a second.</p>
+    </div>
+  </div>
+</section>
+
+<section class="privacy-band">
+  <div class="wrap">
+    <div class="eyebrow">03 / Privacy</div>
+    <h2>Nothing leaves your phone.</h2>
+    <p>
+      There is no account, no server, no database and no analytics — so there is
+      nowhere for your data to go. ScrollBreak uses Android's accessibility
+      service, restricted to Instagram and YouTube only, to detect those two
+      screens. It never reads or stores your screen content, messages or
+      passwords. <a href="/privacy" style="color:var(--accent-text)">Read the full privacy policy</a>.
+    </p>
+  </div>
+</section>
+
+<section class="wrap" id="faq">
+  <div class="eyebrow">04 / Questions</div>
+  <h2>Common questions.</h2>
+
+  <details>
+    <summary>Does it block all of Instagram?</summary>
+    <p>No. Only the Reels player. Your feed, stories, messages, search and profiles keep working exactly as before. Same with YouTube: normal videos are untouched, only Shorts get closed.</p>
+  </details>
+
+  <details>
+    <summary>Why does it need the accessibility permission?</summary>
+    <p>It is the only public API in Android that lets an app react to what is on screen in another app. There is no alternative that does this. The service is restricted to Instagram and YouTube, so Android does not hand it information about anything else on your device.</p>
+  </details>
+
+  <details>
+    <summary>Is it free?</summary>
+    <p>Yes. No ads, no subscription, no data collection.</p>
+  </details>
+
+  <details>
+    <summary>What happens when Instagram updates?</summary>
+    <p>Instagram and YouTube change their apps regularly, and detection sometimes needs an update on our side. If something stops working, email us instead of leaving a one-star review — it can usually be fixed in a few days.</p>
+  </details>
+
+  <details>
+    <summary>Is it on iPhone?</summary>
+    <p>Not yet. iOS does not offer an equivalent API, so this is Android only for now.</p>
+  </details>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/" style="justify-content:center">
+      Scroll<span class="accent">Break</span>
+    </a>
+    <div class="links">
+      <a href="/privacy">Privacy</a>
+      <a href="mailto:hello@scrollbreak.net">Contact</a>
+    </div>
+    <small>© 2026 ScrollBreak</small>
+  </div>
+</footer>
+
+</body>
+</html>
